@@ -22,93 +22,117 @@
 <p class="meta">应用：点阵组件（Dot Widgets）· 包名 com.wangchao.dotwidgets · 生效日期：2026 年 12 月 18 日 · 适用于 v1.3.1 及后续版本</p>
 
 <h2>一、总览</h2>
-<p>点阵组件是一款桌面小组件应用。它的设计原则是：<strong>不收集、不存储到设备之外、不上传任何个人数据</strong>。本应用没有用户账号系统，没有广告，没有统计分析或第三方 SDK，也没有应用内购买。你使用本应用不需要注册或登录。</p>
+<p>点阵组件是一个桌面小组件应用。它不收集任何个人数据，也不会把数据传出去或存在设备之外。</p>
+<p>应用里没有账号系统，不需要注册或登录。广告、统计分析、第三方 SDK、应用内购买，这些全都没有。</p>
 
-<h2>二、我们不收集的信息</h2>
-<p>本应用<strong>不申请</strong>以下权限，也不会读取以下任何信息：通讯录、短信、通话记录、精确位置、相机、麦克风、身体传感器、设备上的账户信息。本应用只申请<strong>粗略位置</strong>（城市与区县级精度，由粗定位推算，边界附近可能有偏差）一项位置权限，且仅用于第三节所述的天气城市与区县确定：坐标只在你的设备本地用于查询天气与反查城市、区县名，不会上传到我们的任何服务器（我们没有服务器），也不会保存你的位置轨迹。不授予这项权限时，天气组件固定显示济南，其余功能全部不受影响。</p>
+<h2>二、不收集的信息</h2>
+<p>通讯录、短信、通话记录、精确位置、相机、麦克风、身体传感器、设备账户信息，这个应用既不申请权限，也不会去读。</p>
+<p>位置权限只申请「粗略位置」这一项。它只有城市和区县级精度，由粗定位推算出来，在区县边界附近可能会有偏差。</p>
+<p>这项权限只用来确定天气的城市和区县。拿到的坐标只在设备本地查天气，也在本地反查城市和区县名。开发者没有服务器，坐标不会上传到任何服务器，应用也不会保存位置轨迹。如果不给这个权限，天气固定显示济南，其他功能不受影响。</p>
 
 <h2>三、唯一的联网行为：天气</h2>
-<p>天气组件每 2 小时左右向 Open-Meteo（api.open-meteo.com）请求一次当前天气。已授予粗略位置时，请求坐标为设备粗定位得到的区县级坐标（由粗定位推算，边界附近可能有偏差），城市与区县名在设备本地反查得到；未授予时使用济南坐标（36.6512, 117.1201）。请求内容只有经纬度坐标与天气字段参数，<strong>不包含任何个人信息、设备标识或你的数据</strong>。定位结果（城市、区县名与粗略坐标）只缓存在设备本地，超过 24 小时才会重新定位一次；返回的天气数据同样缓存在设备本地。除此之外，本应用不发起任何其他网络请求。与任何网络连接一样，Open-Meteo 的服务器在其自身日志中可能记录连接来源 IP，该处理受 Open-Meteo 自身政策约束，与本应用无关——本应用不接收、不保存这些信息。</p>
+<p>应用里唯一会联网的是天气组件。它大约每 2 小时向 Open-Meteo（api.open-meteo.com）请求一次天气。</p>
+<p>如果你给了粗略位置权限，请求会用设备粗定位得到的区县级坐标。没给权限的话，就用济南的坐标（36.6512, 117.1201）。发出去的请求里只有经纬度和天气参数，不带个人信息，也不带设备标识。</p>
+<p>定位结果（城市、区县名和粗略坐标）只缓存在设备本地，超过 24 小时才会重新定位一次。天气数据也缓存在本地。</p>
+<p>除了天气请求，应用不发其他任何网络请求。Open-Meteo 的服务器日志可能会记录来源 IP，那是 Open-Meteo 自己的事，这个应用不接收，也不保存。</p>
 
-<h2>四、通知使用权（仅音乐组件需要）</h2>
-<p>音乐组件需要在系统设置中由你手动开启「通知使用权」后才能工作。开启后，本应用的通知监听服务只做三件事：（1）读取当前活动媒体会话的歌曲信息（歌名、歌手、时长）与播放状态，用于在组件上显示和提供上一首/播放/暂停/下一首控制；（2）响应媒体会话变化以便同步显示；（3）在服务存活期间接收系统的时间与电量广播，让时钟与电量组件及时刷新。</p>
-<p>该服务<strong>不读取、不保存、不外传你的任何通知内容</strong>（包括消息类通知的标题与正文）；它只处理带媒体会话的播放信息，且全部处理都在设备本地完成。如果你不开启通知使用权，仅音乐组件不可用，其余 18 个组件全部功能不受影响，你也可以随时在系统设置中关闭它。</p>
+<h2>四、通知使用权（只有音乐组件需要）</h2>
+<p>音乐组件要你在系统设置里手动开启「通知使用权」才能用。开启后，通知监听服务只做三件事：</p>
+<ol>
+  <li>读取当前媒体会话的歌曲信息（歌名、歌手、时长）和播放状态，在组件上显示，并提供上一首/播放/暂停/下一首控制。</li>
+  <li>媒体会话变化时，同步更新显示。</li>
+  <li>服务存活期间接收系统的时间和电量广播，让时钟和电量组件及时刷新。</li>
+</ol>
+<p>这个服务只处理媒体会话，全部在设备本地完成。它不会读你的任何通知内容（包括消息通知的标题和正文），也不会存下来或传出去。</p>
+<p>应用共 19 个组件。不开这个权限，只有音乐组件用不了，其余 18 个组件不受影响。你随时可以在系统设置里把它关掉。</p>
 
-<h2>五、保存在设备本地的数据</h2>
-<p>以下数据只保存在你设备的应用私有存储中，卸载应用即全部删除，永远不会离开设备：</p>
+<h2>五、存在设备本地的数据</h2>
+<p>下面这些数据只存在你的设备本地，卸载应用就会删掉，永远不会离开设备：</p>
 <ul>
-  <li>主题选择与自定义配色；</li>
-  <li>你编辑的待办文字、语录文字、名字胶囊文字；</li>
-  <li>快捷圆钮、应用直达类组件的绑定设置（含你选择的默认音乐应用）；</li>
-  <li>照片卡：你通过系统选图器选定的照片会被复制一份到应用私有存储用于显示，不会上传；</li>
-  <li>天气缓存与音乐播放信息的临时缓存；</li>
-  <li>定位缓存：你所在城市与区县的名称与粗略坐标（仅在授予粗略位置后产生，用于天气跟随城市，不构成位置轨迹记录）。</li>
+  <li>主题选择和自定义配色。</li>
+  <li>你编辑的待办文字、语录文字、名字胶囊文字。</li>
+  <li>快捷圆钮和应用直达类组件的绑定设置（含默认音乐应用）。</li>
+  <li>照片卡的照片：通过系统选图器选定后，复制一份到应用私有存储里显示，不会上传。</li>
+  <li>天气缓存，以及音乐播放信息的临时缓存。</li>
+  <li>定位缓存：城市和区县名、粗略坐标。只有授权粗略位置后才会产生，不构成位置轨迹记录。</li>
 </ul>
-<p>本应用已关闭系统备份（allowBackup=false），上述数据不会被同步到云端备份。</p>
+<p>应用关闭了系统备份（allowBackup=false），这些数据不会同步到云端备份。</p>
 
 <h2>六、权限清单</h2>
 <ul>
-  <li><code>INTERNET</code>：仅用于第三节所述的天气请求。</li>
-  <li><code>ACCESS_COARSE_LOCATION</code>（粗略位置）：仅用于天气组件确定所在城市与区县，见第二、三节；不申请精确位置。</li>
-  <li><code>FLASHLIGHT</code>：手电筒功能的兼容性声明；实际开关由系统相机服务完成，不拍摄任何图像。</li>
-  <li>通知使用权：见第四节，由你在系统设置中手动授予与撤销。</li>
+  <li><code>INTERNET</code>：只用于天气请求。</li>
+  <li><code>ACCESS_COARSE_LOCATION</code>（粗略位置）：只用于确定天气的城市和区县，不申请精确位置。</li>
+  <li><code>FLASHLIGHT</code>：手电筒功能的兼容性声明。实际开关走系统相机服务，不会拍任何图像。</li>
+  <li>通知使用权：由你在系统设置里手动授予和撤销。</li>
 </ul>
 
 <h2>七、儿童</h2>
-<p>本应用面向所有年龄，不包含任何不适合儿童的内容，也不针对儿童收集任何信息（事实上不收集任何人的信息）。</p>
+<p>这个应用面向所有年龄，没有不适合儿童的内容。它不收集任何人的信息，包括儿童。</p>
 
 <h2>八、政策变更</h2>
-<p>如本政策变更，我们会在本页更新内容与生效日期。涉及数据处理方式的实质变更会在应用更新说明中另行提示。</p>
+<p>政策有变更时，本页会更新内容和生效日期。涉及数据处理方式的实质变更，还会在应用更新说明里提示。</p>
 
 <h2>九、联系我们</h2>
-<p>如对本政策有疑问，请联系：<code>{{支持邮箱，提交前由开发者填写}}</code></p>
+<p>有问题可以直接发邮件：<code>{{支持邮箱，提交前由开发者填写}}</code></p>
 
 <hr>
 
 <h1 class="en">Privacy Policy</h1>
-<p class="meta en">App: Dot Widgets （点阵组件） · Package com.wangchao.dotwidgets · Effective date: December 18, 2026 · Applies to v1.3.1 and later</p>
+<p class="meta en">App: Dot Widgets (点阵组件) · Package com.wangchao.dotwidgets · Effective date: December 18, 2026 · Applies to v1.3.1 and later</p>
 
 <h2>1. Overview</h2>
-<p class="en">Dot Widgets is a home screen widget app built on one principle: <strong>it does not collect, transmit, or store off-device any personal data</strong>. There are no user accounts, no ads, no analytics or third-party SDKs, and no in-app purchases. No registration or sign-in is required.</p>
+<p class="en">Dot Widgets is a home screen widget app. It does not collect any personal data. Nothing is uploaded or stored outside your device.</p>
+<p class="en">There is no account system, so you do not need to sign up or log in. The app has no ads, analytics, third-party SDKs, or in-app purchases.</p>
 
-<h2>2. Information we do not collect</h2>
-<p class="en">The app <strong>does not request</strong> access to your contacts, messages, call logs, precise location, camera, microphone, sensors, or on-device accounts. The only location permission it requests is <strong>approximate location</strong> (city-and-district-level accuracy, derived from approximate location and possibly less accurate near district boundaries), used solely to determine the weather city and district as described in section 3: the coordinates are processed on your device to fetch weather and resolve the city and district names, are never uploaded to any server of ours (we have none), and no location history is kept. If you do not grant it, the weather widget simply shows Jinan, China, and every other feature works as usual.</p>
+<h2>2. Information not collected</h2>
+<p class="en">This app never asks for or reads your contacts, SMS messages, call logs, precise location, camera, microphone, body sensors, or device account info.</p>
+<p class="en">The only location permission it asks for is approximate location. That gives city and district-level accuracy, estimated from coarse location, so it can be off near district borders.</p>
+<p class="en">This permission is only used to determine the city and district for weather. Your coordinates stay on the device to fetch weather and look up the city and district names locally. The developer has no server, so coordinates are never uploaded to any server, and the app keeps no location history. If you do not grant this permission, the weather stays on Jinan, and other features are unaffected.</p>
 
 <h2>3. The only network activity: weather</h2>
-<p class="en">About every two hours, the weather widget requests the current weather from Open-Meteo (api.open-meteo.com). If approximate location is granted, the request uses the district-level coordinates from the device's approximate location (derived from approximate location; may deviate near district boundaries) and the city and district names are resolved on the device; otherwise it uses fixed coordinates for Jinan, China (36.6512, 117.1201). The request contains only latitude/longitude coordinates and weather field parameters — <strong>no personal information, device identifiers, or data about you</strong>. The location result (city and district names and approximate coordinates) is cached on the device only, and a new fix is taken at most once every 24 hours; the weather response is likewise cached on the device. The app makes no other network requests. As with any internet connection, Open-Meteo's servers may log connection source IPs under their own policies; the app neither receives nor keeps that information.</p>
+<p class="en">The weather widget is the only part of the app that uses the internet. About every 2 hours, it requests the weather from Open-Meteo (api.open-meteo.com).</p>
+<p class="en">If you granted approximate location, the request uses the district-level coordinates from your device's approximate location. Otherwise, it uses the coordinates for Jinan (36.6512, 117.1201). The request only sends latitude, longitude, and weather parameters. It includes no personal info or device identifiers.</p>
+<p class="en">The location result (city and district names, plus approximate coordinates) is cached only on your device, and the app waits more than 24 hours before locating again. Weather data is cached locally too.</p>
+<p class="en">Outside of weather requests, the app makes no other network requests. Open-Meteo's server logs may record the source IP, which is Open-Meteo's own doing. This app does not receive or save it.</p>
 
 <h2>4. Notification access (music widget only)</h2>
-<p class="en">The music widget works only after you manually grant "Notification access" in system settings. With it granted, the app's notification listener service does three things only: (1) reads the active media session's track information (title, artist, duration) and playback state, to display it on the widget and provide previous / play-pause / next controls; (2) reacts to media session changes to keep the display in sync; (3) while bound, receives system time and battery broadcasts so the clock and battery widgets refresh promptly.</p>
-<p class="en">The service <strong>never reads, stores, or transmits the content of your notifications</strong> (including titles or bodies of message notifications). It handles media session playback information only, entirely on the device. If you do not grant the permission, only the music widget is unavailable; the other 18 widgets are fully functional, and you can revoke the permission at any time in system settings.</p>
+<p class="en">The music widget only works after you turn on "Notification access" manually in system settings. Once turned on, the notification listener service does three things:</p>
+<ol class="en">
+  <li>Reads the current media session's track info (title, artist, duration) and playback state, shows them on the widget, and provides previous/play/pause/next controls.</li>
+  <li>Updates the display in sync when the media session changes.</li>
+  <li>Receives system time and battery broadcasts while running, so the clock and battery widgets refresh on time.</li>
+</ol>
+<p class="en">This service only handles media sessions, all locally on your device. It does not read any notification content (including message titles and body text), and it does not save or send them anywhere.</p>
+<p class="en">The app has 19 widgets in total. If you leave this permission off, only the music widget is unavailable, and the other 18 widgets are unaffected. You can turn it off in system settings anytime.</p>
 
-<h2>5. Data stored on your device only</h2>
-<p class="en">The following data lives only in the app's private storage on your device, is deleted when you uninstall the app, and never leaves the device:</p>
+<h2>5. Data kept on your device only</h2>
+<p class="en">The data below stays on your device only. Uninstalling the app deletes all of it, and it never leaves your device:</p>
 <ul class="en">
-  <li>Theme selection and custom accent color;</li>
-  <li>The to-do lines, quote text, and name capsule text you edit;</li>
-  <li>Binding settings for the shortcut and app-launcher widgets (including your chosen default music app);</li>
-  <li>Photo Card: a photo you pick through the system photo picker is copied into the app's private storage for display and is never uploaded;</li>
-  <li>Weather cache and temporary playback information cache;</li>
-  <li>Location cache: the names and approximate coordinates of your current city and district (created only after you grant approximate location; used so the weather can follow your city — it is not a location history).</li>
+  <li>Theme choice and custom colors.</li>
+  <li>To-do text, quote text, and name capsule text that you edit.</li>
+  <li>Binding settings for shortcut and app-launcher widgets (including your default music app).</li>
+  <li>Photos for the Photo Card: picked through the system photo picker, copied into the app's private storage for display, and never uploaded.</li>
+  <li>Weather cache and temporary cache for music playback info.</li>
+  <li>Location cache: city and district names and approximate coordinates. This is created only after you grant approximate location, and it does not form a location history.</li>
 </ul>
-<p class="en">System backup is disabled for this app (allowBackup=false), so this data is not synced to cloud backups.</p>
+<p class="en">System backup is turned off (allowBackup=false), so this data is not synced to cloud backups.</p>
 
 <h2>6. Permissions</h2>
 <ul class="en">
-  <li><code>INTERNET</code>: used only for the weather requests described in section 3.</li>
-  <li><code>ACCESS_COARSE_LOCATION</code> (approximate location): used only so the weather widget can determine your city and district, see sections 2 and 3; precise location is never requested.</li>
-  <li><code>FLASHLIGHT</code>: a compatibility declaration for the flashlight feature; the torch is switched through the system camera service and no images are ever captured.</li>
-  <li>Notification access: see section 4; granted and revoked by you in system settings.</li>
+  <li><code>INTERNET</code>: used only for weather requests.</li>
+  <li><code>ACCESS_COARSE_LOCATION</code> (approximate location): used only to determine your city and district for weather. Precise location is never requested.</li>
+  <li><code>FLASHLIGHT</code>: compatibility declaration for the flashlight feature. The switch runs through the system camera service and never captures any images.</li>
+  <li>Notification access: granted and revoked manually by you in system settings.</li>
 </ul>
 
 <h2>7. Children</h2>
-<p class="en">The app is suitable for all ages, contains no objectionable content, and collects no information from anyone, including children.</p>
+<p class="en">This app is for all ages and has no content unsuitable for children. It does not collect information from anyone, including children.</p>
 
-<h2>8. Changes</h2>
-<p class="en">If this policy changes, the updated text and effective date will be posted on this page. Material changes to data handling will also be noted in the app's release notes.</p>
+<h2>8. Policy changes</h2>
+<p class="en">When this policy changes, the updated text and effective date will appear on this page. Substantial changes to how data is handled will also be noted in the app's update notes.</p>
 
 <h2>9. Contact</h2>
-<p class="en">Questions about this policy: <code>{{support email — to be filled in by the developer before submission}}</code></p>
+<p class="en">If you have questions, send an email to: <code>{{support email — to be filled in by the developer before submission}}</code></p>
 
 </body>
 </html>
