@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地阅读 App · 书架页设计稿 v1（Gemini 规格 · 方向 A 现代书房派）</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#E9E6DF; font-family:"Noto Sans SC","PingFang SC",sans-serif; color:#1C1C1E; padding:28px 16px 60px; }
+  h1 { font-size:22px; font-weight:600; text-align:center; }
+  .sub { text-align:center; color:#8E8E93; font-size:13px; margin:8px auto 28px; max-width:860px; line-height:1.7; }
+  .grid { display:flex; flex-wrap:wrap; gap:36px 28px; justify-content:center; }
+  .cell { width:412px; }
+  .cell h2 { font-size:15px; font-weight:600; margin-bottom:10px; }
+  .cell h2 span { color:#8E8E93; font-weight:400; font-size:12px; margin-left:8px; }
+  .phone { width:412px; height:915px; border-radius:28px; overflow:hidden; position:relative;
+           box-shadow:0 12px 40px rgba(0,0,0,.18); background:#F5F4F0; flex:none; }
+  .statusbar { height:32px; display:flex; align-items:flex-end; justify-content:center; }
+  .punch { width:12px; height:12px; border-radius:50%; background:#1C1C1E; opacity:.85; margin-bottom:4px; }
+  /* 顶部栏 52dp */
+  .topbar { height:52px; display:flex; align-items:center; padding:0 20px; }
+  .topbar .title { font-size:24px; font-weight:700; letter-spacing:.5px; flex:1; }
+  .topbar .ic { width:40px; height:40px; display:flex; align-items:center; justify-content:center; font-size:21px; color:#1C1C1E; }
+  .topbar .ic.red { color:#B8432E; font-weight:600; }
+  /* 统计行 */
+  .stats { padding:8px 20px 0; font-size:12px; color:#8E8E93; display:flex; align-items:baseline; }
+  .stats b { font-size:13px; font-weight:600; color:#1C1C1E; font-variant-numeric:tabular-nums; }
+  .stats .dot { margin:0 6px; color:#C7C4BC; }
+  /* 继续阅读卡 */
+  .hero { margin:16px 20px 0; background:#FCFBF9; border:.5px solid #E2DFD7; border-radius:12px;
+           box-shadow:0 4px 12px rgba(28,28,30,.04); padding:14px; display:flex; gap:14px; }
+  .hero .cov { width:76px; height:104px; border-radius:4px; flex:none; position:relative; overflow:hidden;
+               background:linear-gradient(150deg,#5D7482,#33424E); box-shadow:0 3px 8px rgba(28,28,30,.16);
+               display:flex; align-items:center; justify-content:center; padding:8px; }
+  .hero .cov::before { content:""; position:absolute; left:3px; top:0; bottom:0; width:1px;
+                       background:linear-gradient(90deg,rgba(0,0,0,.14),rgba(255,255,255,.25),transparent); }
+  .hero .cov span { font-family:"Noto Serif SC",serif; font-weight:700; font-size:13px; color:rgba(255,255,255,.92);
+                    text-align:center; line-height:1.55; }
+  .hero .info { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .hero .kick { font-size:11px; font-weight:500; color:#B8432E; letter-spacing:.5px; }
+  .hero .bt { font-size:16px; font-weight:700; line-height:22px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hero .ch { font-size:12px; color:#575652; line-height:17px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hero .foot { margin-top:auto; display:flex; align-items:flex-end; gap:12px; }
+  .hero .prog { flex:1; }
+  .hero .prog .pt { display:flex; justify-content:space-between; font-size:11px; font-weight:500; color:#8E8E93; font-variant-numeric:tabular-nums; margin-bottom:5px; }
+  .hero .bar { height:4px; border-radius:2px; background:#ECEAE2; }
+  .hero .bar i { display:block; height:100%; width:42.5%; border-radius:2px; background:#E8B34B; }
+  .hero .go { height:32px; padding:0 14px; border-radius:16px; background:#B8432E; color:#FCFBF9;
+              font-size:12px; font-weight:600; letter-spacing:.3px; display:flex; align-items:center; flex:none; }
+  /* chips */
+  .chips { display:flex; gap:8px; padding:20px 20px 0; }
+  .chip { height:32px; padding:0 14px; border-radius:8px; background:#ECEAE2; color:#575652;
+          font-size:13px; font-weight:500; display:flex; align-items:center; }
+  .chip.on { background:#1C1C1E; color:#FCFBF9; font-weight:600; box-shadow:0 1px 3px rgba(28,28,30,.18); }
+  /* 网格 */
+  .shelf { padding:16px 20px 96px; display:grid; grid-template-columns:repeat(3,1fr); gap:20px 14px; }
+  .book .cover { width:100%; aspect-ratio:3/4; border-radius:4px; position:relative; overflow:hidden;
+                 box-shadow:0 2px 6px rgba(28,28,30,.12), inset 0 0 0 1px rgba(0,0,0,.06); }
+  .book .cover.img1 { background:linear-gradient(160deg,#7A4A3A,#4A2C22); }
+  .book .cover.img2 { background:linear-gradient(160deg,#2E4A5A,#16242E); }
+  .book .cover .spine { position:absolute; left:4px; top:0; bottom:0; width:5px;
+                        background:linear-gradient(90deg,rgba(0,0,0,.14),rgba(255,255,255,.15),transparent); }
+  .book .cover .ct { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:14px;
+                     font-family:"Noto Serif SC",serif; font-weight:700; font-size:15px; color:rgba(255,255,255,.94);
+                     text-align:center; line-height:1.6; }
+  .book .cover .fmt { position:absolute; top:5px; right:5px; height:14px; padding:0 4px; border-radius:2px;
+                      background:rgba(28,28,30,.55); color:#FCFBF9; font-size:9px; font-weight:600;
+                      display:flex; align-items:center; }
+  .book .cover .done { position:absolute; right:6px; bottom:6px; width:16px; height:16px; border-radius:50%;
+                       background:#E8B34B; color:#FCFBF9; font-size:10px; display:flex; align-items:center; justify-content:center; }
+  /* 生成封面（线装） */
+  .cover.gen1 { background:#EAE6DC; } .cover.gen2 { background:#2B3A4A; } .cover.gen3 { background:#DCE3E2; }
+  .gen-frame { position:absolute; inset:8px; border:1px solid #C8C2B4; }
+  .gen-frame::after { content:""; position:absolute; inset:2px; border:.5px solid #C8C2B4; }
+  .gen2 .gen-frame { border-color:#4A5D70; } .gen2 .gen-frame::after { border-color:#4A5D70; }
+  .gen3 .gen-frame { border-color:#B5C2C0; } .gen3 .gen-frame::after { border-color:#B5C2C0; }
+  .gen-bind { position:absolute; top:8px; bottom:8px; right:12px; width:.5px; background:#C8C2B4; }
+  .gen2 .gen-bind { background:#4A5D70; } .gen3 .gen-bind { background:#B5C2C0; }
+  .gen-bind i { position:absolute; right:0; width:12px; height:.5px; background:inherit; }
+  .gen-title { position:absolute; left:16px; top:16px; right:20px; font-family:"Noto Serif SC",serif; font-weight:700;
+               font-size:14px; line-height:19px; color:#1C1C1E; }
+  .gen2 .gen-title { color:#F5F4F0; } .gen3 .gen-title { color:#1E2B2A; }
+  .gen-title::after { content:""; display:block; width:16px; height:1px; background:#C8C2B4; margin-top:6px; }
+  .gen2 .gen-title::after { background:#4A5D70; } .gen3 .gen-title::after { background:#B5C2C0; }
+  .gen-seal { position:absolute; left:14px; bottom:14px; width:14px; height:14px; border-radius:2px; background:#B8432E;
+              color:#FCFBF9; font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .book .name { margin-top:8px; font-size:13px; font-weight:500; line-height:18px; height:36px; overflow:hidden; }
+  .book .pbar { margin-top:6px; height:2.5px; border-radius:1.25px; background:#E2DFD7; }
+  .book .pbar i { display:block; height:100%; border-radius:1.25px; background:#E8B34B; }
+  .book .pbar.full i { background:#8E8E93; width:100% !important; }
+  .book .prog { margin-top:4px; font-size:11px; color:#8E8E93; font-variant-numeric:tabular-nums; }
+  .book .prog.new { color:#B8432E; font-weight:500; }
+  .book .prog.plain { margin-top:6px; }
+  /* 底部标签栏 */
+  .tabbar { position:absolute; left:0; right:0; bottom:0; height:80px; background:#F5F4F0;
+            border-top:.5px solid #E2DFD7; display:flex; padding-bottom:24px; }
+  .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+         font-size:11px; font-weight:500; color:#8E8E93; letter-spacing:.3px; }
+  .tab .ti { font-size:20px; line-height:1; }
+  .tab.on { color:#B8432E; font-weight:600; }
+  /* 深色 */
+  .phone.dark { background:#161615; color:#EAE8E1; }
+  .phone.dark .punch { background:#EAE8E1; }
+  .phone.dark .topbar .title { color:#EAE8E1; } .phone.dark .topbar .ic { color:#EAE8E1; }
+  .phone.dark .topbar .ic.red { color:#D45B44; }
+  .phone.dark .stats { color:#75736D; } .phone.dark .stats b { color:#EAE8E1; } .phone.dark .stats .dot { color:#45423C; }
+  .phone.dark .hero { background:#22211F; border-color:#34322E; box-shadow:none; }
+  .phone.dark .hero .kick { color:#D45B44; } .phone.dark .hero .bt { color:#EAE8E1; }
+  .phone.dark .hero .ch { color:#A6A39B; } .phone.dark .hero .prog .pt { color:#75736D; }
+  .phone.dark .hero .bar { background:#2C2B28; } .phone.dark .hero .bar i { background:#DDA63E; }
+  .phone.dark .hero .go { background:#D45B44; }
+  .phone.dark .chip { background:#2C2B28; color:#A6A39B; }
+  .phone.dark .chip.on { background:#EAE8E1; color:#161615; }
+  .phone.dark .book .name { color:#EAE8E1; }
+  .phone.dark .book .pbar { background:#34322E; } .phone.dark .book .pbar i { background:#DDA63E; }
+  .phone.dark .book .prog { color:#75736D; } .phone.dark .book .prog.new { color:#D45B44; }
+  .phone.dark .tabbar { background:#161615; border-top-color:#34322E; }
+  .phone.dark .tab.on { color:#D45B44; }
+  .phone.dark .cover::after { content:""; position:absolute; inset:0; background:rgba(0,0,0,.12); }
+  .cover.gend { background:#23302D; } .cover.gend .gen-frame { border-color:#45423C; } .cover.gend .gen-frame::after { border-color:#45423C; }
+  .cover.gend .gen-title { color:#DFDDD6; } .cover.gend .gen-bind { background:#45423C; }
+  /* 空书架 */
+  .empty { position:absolute; top:120px; left:0; right:0; bottom:80px; display:flex; flex-direction:column;
+           align-items:center; justify-content:center; transform:translateY(-24px); padding:0 40px; }
+  .empty .illus { width:96px; height:96px; display:flex; align-items:center; justify-content:center; }
+  .empty h3 { font-size:16px; font-weight:600; margin-top:16px; }
+  .empty p { font-size:13px; color:#8E8E93; line-height:19px; text-align:center; margin-top:6px; max-width:240px; }
+  .empty .imp { margin-top:24px; width:168px; height:42px; border-radius:21px; background:#B8432E; color:#FCFBF9;
+                display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; font-weight:600;
+                box-shadow:0 4px 10px rgba(184,67,46,.25); }
+  .empty.small { transform:none; }
+  .empty.small .illus { width:40px; height:40px; font-size:30px; color:#C7C4BC; }
+  .empty.small .link { margin-top:12px; font-size:13px; font-weight:500; color:#B8432E; }
+  /* 长按菜单 */
+  .scrim { position:absolute; inset:0; background:rgba(28,28,30,.25); }
+  .ctx { position:absolute; width:200px; background:#FCFBF9; border:.5px solid #E2DFD7; border-radius:12px;
+         box-shadow:0 8px 24px rgba(28,28,30,.14); padding:6px 0; }
+  .ctx .mi { height:44px; display:flex; align-items:center; gap:12px; padding:0 16px; font-size:14px; font-weight:500; }
+  .ctx .mi .mi-ic { width:18px; text-align:center; color:#575652; font-size:15px; }
+  .ctx .sep { height:.5px; background:#E2DFD7; margin:4px 0; }
+  .ctx .mi.danger { color:#B8432E; } .ctx .mi.danger .mi-ic { color:#B8432E; }
+  .zoomed { transform:scale(1.03); }
+</style>
+</head>
+<body>
+<h1>本地阅读 App · 书架页设计稿 v1</h1>
+<p class="sub">Gemini 大号出规格、Muse 落稿 · 方向 A「现代书房派」：无衬线骨架 + 暖纸底 + 朱砂红行动点 + 琥珀金进度；方向 B 的古籍线装元素只收敛进「无封面生成封面」。深色为暖炭墨 #161615，不用纯黑。</p>
+<div class="grid">
+
+<!-- 1 书架浅色 -->
+<div class="cell"><h2>1 · 书架页 <span>浅色 · 方向 A</span></h2>
+<div class="phone">
+  <div class="statusbar"><div class="punch"></div></div>
+  <div class="topbar"><div class="title">书架</div><div class="ic">⌕</div><div class="ic red">＋</div></div>
+  <div class="stats"><span>共 <b>18</b> 本</span><span class="dot">·</span><span>在读 <b>3</b></span><span class="dot">·</span><span>已读完 <b>5</b></span></div>
+  <div class="hero">
+    <div class="cov"><span>野火烧过<br>青石镇</span></div>
+    <div class="info">
+      <div class="kick">最近阅读</div>
+      <div class="bt">野火烧过青石镇</div>
+      <div class="ch">第十二章 煤油灯下</div>
+      <div class="foot"><div class="prog"><div class="pt"><span>已读 42.5%</span><span>32 分钟前</span></div><div class="bar"><i></i></div></div><div class="go">继续读</div></div>
+    </div>
+  </div>
+  <div class="chips"><div class="chip on">全部</div><div class="chip">在读</div><div class="chip">未读</div><div class="chip">已读完</div></div>
+  <div class="shelf">
+    <div class="book"><div class="cover img1"><div class="spine"></div><div class="ct">诡秘之主</div><div class="fmt">EPUB</div></div><div class="name">诡秘之主</div><div class="pbar"><i style="width:42%"></i></div><div class="prog">42.5%</div></div>
+    <div class="book"><div class="cover gen1"><div class="gen-frame"></div><div class="gen-bind"><i style="top:25%"></i><i style="top:50%"></i><i style="top:75%"></i></div><div class="gen-title">野火烧过青石镇</div><div class="gen-seal">书</div></div><div class="name">野火烧过青石镇</div><div class="pbar"><i style="width:87%"></i></div><div class="prog">87.1%</div></div>
+    <div class="book"><div class="cover img2"><div class="spine"></div><div class="ct">三体</div><div class="fmt">EPUB</div></div><div class="name">三体全集</div><div class="pbar full"><i></i></div><div class="prog">已读完</div></div>
+    <div class="book"><div class="cover gen2"><div class="gen-frame"></div><div class="gen-bind"><i style="top:25%"></i><i style="top:50%"></i><i style="top:75%"></i></div><div class="gen-title">平凡的世界</div><div class="gen-seal">书</div></div><div class="name">平凡的世界</div><div class="prog plain new">新导入</div></div>
+    <div class="book"><div class="cover gen3"><div class="gen-frame"></div><div class="gen-bind"><i style="top:25%"></i><i style="top:50%"></i><i style="top:75%"></i></div><div class="gen-title">明朝那些事儿</div><div class="gen-seal">书</div></div><div class="name">明朝那些事儿</div><div class="prog plain">未读</div></div>
+    <div class="book"><div class="cover img1"><div class="spine"></div><div class="ct">活着</div><div class="fmt">TXT</div><div class="done">✓</div></div><div class="name">活着</div><div class="pbar full"><i></i></div><div class="prog">已读完</div></div>
+  </div>
+  <div class="tabbar"><div class="tab on"><div class="ti">▤</div>书架</div><div class="tab"><div class="ti">✎</div>笔记</div></div>
+</div></div>
+
+<!-- 2 书架深色 -->
+<div class="cell"><h2>2 · 书架页 <span>深色 · 暖炭墨</span></h2>
+<div class="phone dark">
+  <div class="statusbar"><div class="punch"></div></div>
+  <div class="topbar"><div class="title">书架</div><div class="ic">⌕</div><div class="ic red">＋</div></div>
+  <div class="stats"><span>共 <b>18</b> 本</span><span class="dot">·</span><span>在读 <b>3</b></span><span class="dot">·</span><span>已读完 <b>5</b></span></div>
+  <div class="hero">
+    <div class="cov"><span>野火烧过<br>青石镇</span></div>
+    <div class="info">
+      <div class="kick">最近阅读</div>
+      <div class="bt">野火烧过青石镇</div>
+      <div class="ch">第十二章 煤油灯下</div>
+      <div class="foot"><div class="prog"><div class="pt"><span>已读 42.5%</span><span>32 分钟前</span></div><div class="bar"><i></i></div></div><div class="go">继续读</div></div>
+    </div>
+  </div>
+  <div class="chips"><div class="chip on">全部</div><div class="chip">在读</div><div class="chip">未读</div><div class="chip">已读完</div></div>
+  <div class="shelf">
+    <div class="book"><div class="cover img1"><div class="spine"></div><div class="ct">诡秘之主</div><div class="fmt">EPUB</div></div><div class="name">诡秘之主</div><div class="pbar"><i style="width:42%"></i></div><div class="prog">42.5%</div></div>
+    <div class="book"><div class="cover gend"><div class="gen-frame"></div><div class="gen-bind"><i style="top:25%"></i><i style="top:50%"></i><i style="top:75%"></i></div><div class="gen-title">野火烧过青石镇</div><div class="gen-seal">书</div></div><div class="name">野火烧过青石镇</div><div class="pbar"><i style="width:87%"></i></div><div class="prog">87.1%</div></div>
+    <div class="book"><div class="cover img2"><div class="spine"></div><div class="ct">三体</div><div class="fmt">EPUB</div></div><div class="name">三体全集</div><div class="prog plain new">新导入</div></div>
+  </div>
+  <div class="tabbar"><div class="tab on"><div class="ti">▤</div>书架</div><div class="tab"><div class="ti">✎</div>笔记</div></div>
+</div></div>
+
+<!-- 3 空书架 -->
+<div class="cell"><h2>3 · 空书架 <span>首次无书</span></h2>
+<div class="phone">
+  <div class="statusbar"><div class="punch"></div></div>
+  <div class="topbar"><div class="title">书架</div><div class="ic">⌕</div><div class="ic red">＋</div></div>
+  <div class="empty">
+    <div class="illus">
+      <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+        <path d="M36 18 C28 11, 16 10, 8 13 L8 56 C16 53, 28 54, 36 61 C44 54, 56 53, 64 56 L64 13 C56 10, 44 11, 36 18 Z" stroke="#8E8E93" stroke-width="1.5" fill="#FCFBF9"/>
+        <path d="M36 18 L36 61" stroke="#8E8E93" stroke-width="1.5"/>
+        <path d="M44 14 L44 30 L49 26 L54 30 L54 12" fill="#B8432E"/>
+        <path d="M60 6 l1.2 2.8 L64 10 l-2.8 1.2 L60 14 l-1.2 -2.8 L56 10 l2.8 -1.2 Z" fill="#E8B34B"/>
+      </svg>
+    </div>
+    <h3>书架还是空的</h3>
+    <p>支持导入本地 TXT、EPUB 格式电子书</p>
+    <div class="imp"><span style="font-size:16px">＋</span>导入本地书籍</div>
+  </div>
+  <div class="tabbar"><div class="tab on"><div class="ti">▤</div>书架</div><div class="tab"><div class="ti">✎</div>笔记</div></div>
+</div></div>
+
+<!-- 4 长按菜单 + 筛选空 -->
+<div class="cell"><h2>4 · 长按菜单 <span>锚点浮层 · 筛选为空见下注</span></h2>
+<div class="phone">
+  <div class="statusbar"><div class="punch"></div></div>
+  <div class="topbar"><div class="title">书架</div><div class="ic">⌕</div><div class="ic red">＋</div></div>
+  <div class="stats"><span>共 <b>18</b> 本</span><span class="dot">·</span><span>在读 <b>3</b></span><span class="dot">·</span><span>已读完 <b>5</b></span></div>
+  <div class="chips" style="padding-top:16px"><div class="chip on">全部</div><div class="chip">在读</div><div class="chip">未读</div><div class="chip">已读完</div></div>
+  <div class="shelf" style="padding-top:16px">
+    <div class="book"><div class="cover gen1 zoomed" style="z-index:3"><div class="gen-frame"></div><div class="gen-bind"><i style="top:25%"></i><i style="top:50%"></i><i style="top:75%"></i></div><div class="gen-title">野火烧过青石镇</div><div class="gen-seal">书</div></div><div class="name">野火烧过青石镇</div><div class="pbar"><i style="width:87%"></i></div><div class="prog">87.1%</div></div>
+    <div class="book"><div class="cover img1"><div class="spine"></div><div class="ct">诡秘之主</div><div class="fmt">EPUB</div></div><div class="name">诡秘之主</div><div class="pbar"><i style="width:42%"></i></div><div class="prog">42.5%</div></div>
+    <div class="book"><div class="cover img2"><div class="spine"></div><div class="ct">三体</div><div class="fmt">EPUB</div></div><div class="name">三体全集</div><div class="prog plain">未读</div></div>
+  </div>
+  <div class="scrim"></div>
+  <div class="ctx" style="left:20px; top:330px; z-index:5">
+    <div class="mi"><span class="mi-ic">✓</span>标记为已读完</div>
+    <div class="mi"><span class="mi-ic">✎</span>编辑书籍信息</div>
+    <div class="mi"><span class="mi-ic">▤</span>查看本书笔记</div>
+    <div class="mi"><span class="mi-ic">ⓘ</span>书籍详情</div>
+    <div class="sep"></div>
+    <div class="mi danger"><span class="mi-ic">🗑</span>删除书籍</div>
+  </div>
+  <div style="position:absolute; left:20px; right:20px; bottom:96px; font-size:12px; color:#8E8E93; line-height:1.8; z-index:5">
+    筛选为空时：隐藏统计行与继续阅读卡，居中显示小书图标 +「暂无『已读完』的书籍」+ 朱砂红文字链「查看全部书籍」。
+  </div>
+  <div class="tabbar"><div class="tab on"><div class="ti">▤</div>书架</div><div class="tab"><div class="ti">✎</div>笔记</div></div>
+</div></div>
+
+</div>
+</body>
+</html>
