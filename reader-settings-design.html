@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地阅读 App · 阅读设置面板设计稿 v1（Gemini 规格）</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#E9E6DF; font-family:"Noto Sans SC","PingFang SC",sans-serif; color:#1C1C1E; padding:28px 16px 60px; }
+  h1 { font-size:22px; font-weight:600; text-align:center; }
+  .sub { text-align:center; color:#8E8E93; font-size:13px; margin:8px auto 28px; max-width:880px; line-height:1.7; }
+  .grid { display:flex; flex-wrap:wrap; gap:36px 28px; justify-content:center; }
+  .cell { width:412px; }
+  .cell h2 { font-size:15px; font-weight:600; margin-bottom:10px; }
+  .cell h2 span { color:#8E8E93; font-weight:400; font-size:12px; margin-left:8px; }
+  .phone { width:412px; height:915px; border-radius:28px; overflow:hidden; position:relative;
+           box-shadow:0 12px 40px rgba(0,0,0,.18); flex:none; }
+  .page { position:absolute; inset:0; padding:64px 22px 0; font-family:"Noto Serif SC",serif; font-size:17px; line-height:1.75; }
+  .page p { text-indent:2em; margin-bottom:.6em; }
+  .page .micro { display:flex; justify-content:space-between; font-family:"Noto Sans SC",sans-serif; font-size:11px; text-indent:0; margin-bottom:14px; }
+  .scrim { position:absolute; inset:0; }
+  /* ===== 设置面板（变量随主题） ===== */
+  .sheet { position:absolute; left:0; right:0; bottom:0; border-radius:20px 20px 0 0; padding:8px 20px 26px;
+           background:var(--bg); border-top:.5px solid var(--border); color:var(--ink);
+           box-shadow:0 -4px 24px rgba(28,28,30,.10); font-family:"Noto Sans SC",sans-serif; }
+  .grab { width:32px; height:4px; border-radius:2px; background:var(--grab); margin:0 auto; }
+  .shead { height:36px; display:flex; align-items:center; justify-content:space-between; margin-top:4px; }
+  .shead .t { font-size:16px; font-weight:700; }
+  .shead .done { font-size:15px; font-weight:600; color:var(--acc); }
+  .brow { height:36px; display:flex; align-items:center; gap:10px; margin-top:12px; }
+  .brow .sun { color:var(--ink2); } .brow .sun.s { font-size:14px; } .brow .sun.l { font-size:19px; }
+  .sys { width:44px; height:26px; border-radius:13px; background:var(--ctl); color:var(--ink2);
+         font-size:11px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .slider { flex:1; height:3px; border-radius:1.5px; background:var(--ctl); position:relative; }
+  .slider .f { position:absolute; left:0; top:0; bottom:0; border-radius:1.5px; background:var(--acc); }
+  .slider.gold .f { background:var(--gold); }
+  .slider .th { position:absolute; top:50%; width:16px; height:16px; border-radius:50%; background:#FCFBF9;
+                border:2px solid var(--acc); transform:translate(-50%,-50%); box-shadow:0 1px 3px rgba(0,0,0,.16); }
+  .slider.gold .th { border-color:var(--gold); }
+  .cards { display:flex; gap:8px; margin-top:16px; }
+  .tcard { flex:1; height:62px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+  .tcard .aa { font-size:17px; font-weight:700; line-height:20px; font-family:"Noto Serif SC",serif; }
+  .tcard .nm { font-size:11px; font-weight:500; line-height:14px; }
+  .tcard.c-paper { background:#F7F3EA; color:#1C1C1E; box-shadow:inset 0 0 0 .5px #DED9CE; }
+  .tcard.c-eye { background:#D6E8D0; color:#1D2B1B; box-shadow:inset 0 0 0 .5px #B8CEB1; }
+  .tcard.c-parch { background:#EAD9B8; color:#2C2214; box-shadow:inset 0 0 0 .5px #D0BC96; }
+  .tcard.c-night { background:#121212; color:#D4D2CC; box-shadow:inset 0 0 0 .5px #333; }
+  .tcard.c-black { background:#000; color:#A8A6A1; box-shadow:inset 0 0 0 .5px #2C2C2C; }
+  .tcard.sel { box-shadow:inset 0 0 0 2px var(--acc-strong); }
+  .div { height:.5px; background:var(--div); margin:16px 0 0; }
+  .frow { display:flex; gap:10px; margin-top:16px; height:40px; }
+  .stepper { flex:0 0 56%; background:var(--ctl); border-radius:10px; display:flex; align-items:center; }
+  .stepper .b { width:54px; text-align:center; font-weight:600; }
+  .stepper .b.minus { font-size:15px; } .stepper .b.plus { font-size:16px; }
+  .stepper .v { flex:1; text-align:center; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums;
+                border-left:.5px solid var(--div); border-right:.5px solid var(--div); line-height:18px; }
+  .fontsel { flex:1; background:var(--ctl); border-radius:10px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; }
+  .fontsel .fn { font-size:13px; font-weight:600; font-family:"Noto Serif SC",serif; }
+  .fontsel .cv { color:var(--ink2); font-size:13px; }
+  .preview { margin-top:12px; border-radius:8px; border:.5px solid var(--div); background:var(--prev-bg); color:var(--prev-ink);
+             padding:10px 14px; font-family:"Noto Serif SC",serif; font-size:15px; line-height:1.7; }
+  .preview p { text-indent:2em; }
+  .srow { display:flex; align-items:center; height:36px; margin-top:12px; }
+  .srow.first { margin-top:18px; }
+  .srow .lab { width:44px; font-size:13px; font-weight:500; color:var(--ink2); flex:none; }
+  .srow .val { width:46px; text-align:right; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; flex:none; }
+  .seg { margin-top:16px; height:36px; border-radius:9px; background:var(--ctl); padding:3px; display:flex; }
+  .seg div { flex:1; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:500; color:var(--ink2); border-radius:7px; }
+  .seg div.on { background:var(--seg-on); color:var(--ink); font-weight:600; box-shadow:0 1px 3px rgba(28,28,30,.08); }
+  .swrow { display:flex; align-items:center; height:40px; margin-top:4px; }
+  .swrow .sl { flex:1; font-size:14px; font-weight:500; }
+  .swrow .sl small { font-size:11px; color:var(--ink3); margin-left:6px; }
+  .sw { width:42px; height:24px; border-radius:12px; background:var(--ctl); position:relative; flex:none; }
+  .sw::after { content:""; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#FCFBF9; box-shadow:0 1px 2px rgba(0,0,0,.12); }
+  .sw.on { background:var(--acc); } .sw.on::after { left:auto; right:3px; }
+  .reset { text-align:center; margin-top:20px; font-size:12px; font-weight:500; color:var(--ink3); }
+  /* 主题变量 */
+  .t-paper { --bg:#F5F4F0; --border:#E2DFD7; --grab:#D0CDC4; --div:#E2DFD7; --ctl:#ECEAE2; --seg-on:#FCFBF9;
+             --ink:#1C1C1E; --ink2:#575652; --ink3:#8E8E93; --acc:#B8432E; --acc-strong:#B8432E; --gold:#E8B34B;
+             --prev-bg:#F7F3EA; --prev-ink:#1C1C1E; }
+  .t-eye { --bg:#CFE2C9; --border:#B5CBB0; --grab:#A7C0A1; --div:#B8CEB2; --ctl:#C3D8BD; --seg-on:#E3F1DF;
+           --ink:#1B2919; --ink2:#475A44; --ink3:#748771; --acc:#B8432E; --acc-strong:#B8432E; --gold:#E8B34B;
+           --prev-bg:#D6E8D0; --prev-ink:#1B2919; }
+  .t-night { --bg:#1E1E1D; --border:#323230; --grab:#444442; --div:#2E2E2C; --ctl:#2A2A28; --seg-on:#383835;
+             --ink:#E2E0D8; --ink2:#9A9890; --ink3:#666560; --acc:#D45B44; --acc-strong:#D95B43; --gold:#DDA63E;
+             --prev-bg:#121212; --prev-ink:#D4D2CC; box-shadow:none; }
+  .t-black { --bg:#121212; --border:#282828; --grab:#383838; --div:#242424; --ctl:#1E1E1E; --seg-on:#2C2C2C;
+             --ink:#C8C6BE; --ink2:#84827B; --ink3:#585752; --acc:#C9523B; --acc-strong:#D95B43; --gold:#DDA63E;
+             --prev-bg:#000; --prev-ink:#A8A6A1; box-shadow:none; }
+  .pg-paper { background:#F7F3EA; color:#2B2B2B; } .pg-paper .micro { color:rgba(43,43,43,.45); }
+  .pg-eye { background:#D6E8D0; color:#263326; } .pg-eye .micro { color:rgba(38,51,38,.45); }
+  .pg-night { background:#121212; color:#8C8C8C; } .pg-night .micro { color:#525252; }
+  .pg-black { background:#000; color:#7A7A7A; } .pg-black .micro { color:#4A4A4A; }
+  .scrim-l { background:rgba(28,28,30,.12); } .scrim-d { background:rgba(0,0,0,.35); }
+</style>
+</head>
+<body>
+<h1>本地阅读 App · 阅读设置面板设计稿 v1</h1>
+<p class="sub">Gemini 大号出规格、Muse 落稿 · 面板跟随当前阅读主题变色（四屏分别为纸白/护眼/夜间/纯黑下打开的样子）· 亮度按建议纳入面板首行（金色滑杆，与排版滑杆的朱砂红区分）· 翻页分段改全宽文案 · 底部加低调的「恢复默认排版」</p>
+<div class="grid">
+
+<!-- 1 纸白 -->
+<div class="cell"><h2>1 · 设置面板 <span>纸白主题下</span></h2>
+<div class="phone">
+  <div class="page pg-paper"><p class="micro"><span>第十二章 煤油灯下</span><span></span></p>
+    <p>十块钱，放在如今的江城，连杯像样的冰美式都买不到；可放在2007年的青石镇，它相当于二十根奶油冰棍。</p>
+    <p>“想都别想。”二姑把洗脸盆里的水往楼道水池里一泼，顺手在围裙上擦了擦手。</p></div>
+  <div class="scrim scrim-l"></div>
+  <div class="sheet t-paper">
+    <div class="grab"></div>
+    <div class="shead"><div class="t">设置</div><div class="done">完成</div></div>
+    <div class="brow"><span class="sun s">☀</span><div class="slider gold"><div class="f" style="width:70%"></div><div class="th" style="left:70%"></div></div><span class="sun l">☀</span><div class="sys">系统</div></div>
+    <div class="cards">
+      <div class="tcard c-paper sel"><div class="aa">Aa</div><div class="nm">纸白</div></div>
+      <div class="tcard c-eye"><div class="aa">Aa</div><div class="nm">护眼</div></div>
+      <div class="tcard c-parch"><div class="aa">Aa</div><div class="nm">羊皮</div></div>
+      <div class="tcard c-night"><div class="aa">Aa</div><div class="nm">夜间</div></div>
+      <div class="tcard c-black"><div class="aa">Aa</div><div class="nm">纯黑</div></div>
+    </div>
+    <div class="div"></div>
+    <div class="frow"><div class="stepper"><div class="b minus">A−</div><div class="v">18</div><div class="b plus">A＋</div></div><div class="fontsel"><span class="fn">思源宋体</span><span class="cv">⌄</span></div></div>
+    <div class="preview"><p>永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭。</p></div>
+    <div class="srow first"><div class="lab">行距</div><div class="slider"><div class="f" style="width:42%"></div><div class="th" style="left:42%"></div></div><div class="val">1.7</div></div>
+    <div class="srow"><div class="lab">段距</div><div class="slider"><div class="f" style="width:40%"></div><div class="th" style="left:40%"></div></div><div class="val">0.6</div></div>
+    <div class="srow"><div class="lab">边距</div><div class="slider"><div class="f" style="width:44%"></div><div class="th" style="left:44%"></div></div><div class="val">22</div></div>
+    <div class="div"></div>
+    <div class="seg"><div>覆盖翻页</div><div class="on">平移翻页</div><div>无动画</div></div>
+    <div style="margin-top:12px">
+      <div class="swrow"><div class="sl">首行缩进<small>TXT 生效</small></div><div class="sw on"></div></div>
+      <div class="swrow"><div class="sl">音量键翻页</div><div class="sw on"></div></div>
+      <div class="swrow"><div class="sl">屏幕常亮</div><div class="sw"></div></div>
+    </div>
+    <div class="reset">恢复默认排版</div>
+  </div>
+</div></div>
+
+<!-- 2 护眼 -->
+<div class="cell"><h2>2 · 设置面板 <span>护眼主题下</span></h2>
+<div class="phone">
+  <div class="page pg-eye"><p class="micro"><span>推荐序一 财富与幸福源自选择</span><span></span></p>
+    <p>作“成功学悖论”。另外，纳瓦尔讲的也未必都对。一个处在人生风口浪尖上的人难免会说出一些过于绝对的话。</p>
+    <p>比如，他说不要加入任何读书会。我想那是因为他没想过读书会在移动互联网时代可以有更多样的形式。</p></div>
+  <div class="scrim scrim-l"></div>
+  <div class="sheet t-eye">
+    <div class="grab"></div>
+    <div class="shead"><div class="t">设置</div><div class="done">完成</div></div>
+    <div class="brow"><span class="sun s">☀</span><div class="slider gold"><div class="f" style="width:55%"></div><div class="th" style="left:55%"></div></div><span class="sun l">☀</span><div class="sys">系统</div></div>
+    <div class="cards">
+      <div class="tcard c-paper"><div class="aa">Aa</div><div class="nm">纸白</div></div>
+      <div class="tcard c-eye sel"><div class="aa">Aa</div><div class="nm">护眼</div></div>
+      <div class="tcard c-parch"><div class="aa">Aa</div><div class="nm">羊皮</div></div>
+      <div class="tcard c-night"><div class="aa">Aa</div><div class="nm">夜间</div></div>
+      <div class="tcard c-black"><div class="aa">Aa</div><div class="nm">纯黑</div></div>
+    </div>
+    <div class="div"></div>
+    <div class="frow"><div class="stepper"><div class="b minus">A−</div><div class="v">19</div><div class="b plus">A＋</div></div><div class="fontsel"><span class="fn">思源宋体</span><span class="cv">⌄</span></div></div>
+    <div class="preview"><p>永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭。</p></div>
+    <div class="srow first"><div class="lab">行距</div><div class="slider"><div class="f" style="width:42%"></div><div class="th" style="left:42%"></div></div><div class="val">1.7</div></div>
+    <div class="srow"><div class="lab">段距</div><div class="slider"><div class="f" style="width:40%"></div><div class="th" style="left:40%"></div></div><div class="val">0.6</div></div>
+    <div class="srow"><div class="lab">边距</div><div class="slider"><div class="f" style="width:44%"></div><div class="th" style="left:44%"></div></div><div class="val">22</div></div>
+    <div class="div"></div>
+    <div class="seg"><div>覆盖翻页</div><div class="on">平移翻页</div><div>无动画</div></div>
+    <div style="margin-top:12px">
+      <div class="swrow"><div class="sl">首行缩进<small>TXT 生效</small></div><div class="sw on"></div></div>
+      <div class="swrow"><div class="sl">音量键翻页</div><div class="sw on"></div></div>
+      <div class="swrow"><div class="sl">屏幕常亮</div><div class="sw on"></div></div>
+    </div>
+    <div class="reset">恢复默认排版</div>
+  </div>
+</div></div>
+
+<!-- 3 夜间 -->
+<div class="cell"><h2>3 · 设置面板 <span>夜间主题下 · 面板同步变暗</span></h2>
+<div class="phone">
+  <div class="page pg-night"><p class="micro"><span>第十二章 煤油灯下</span><span></span></p>
+    <p>十块钱，放在如今的江城，连杯像样的冰美式都买不到；可放在2007年的青石镇，它相当于二十根奶油冰棍。</p>
+    <p>“想都别想。”二姑把洗脸盆里的水往楼道水池里一泼，顺手在围裙上擦了擦手。</p></div>
+  <div class="scrim scrim-d"></div>
+  <div class="sheet t-night">
+    <div class="grab"></div>
+    <div class="shead"><div class="t">设置</div><div class="done">完成</div></div>
+    <div class="brow"><span class="sun s">☀</span><div class="slider gold"><div class="f" style="width:35%"></div><div class="th" style="left:35%"></div></div><span class="sun l">☀</span><div class="sys">系统</div></div>
+    <div class="cards">
+      <div class="tcard c-paper"><div class="aa">Aa</div><div class="nm">纸白</div></div>
+      <div class="tcard c-eye"><div class="aa">Aa</div><div class="nm">护眼</div></div>
+      <div class="tcard c-parch"><div class="aa">Aa</div><div class="nm">羊皮</div></div>
+      <div class="tcard c-night sel"><div class="aa">Aa</div><div class="nm">夜间</div></div>
+      <div class="tcard c-black"><div class="aa">Aa</div><div class="nm">纯黑</div></div>
+    </div>
+    <div class="div"></div>
+    <div class="frow"><div class="stepper"><div class="b minus">A−</div><div class="v">18</div><div class="b plus">A＋</div></div><div class="fontsel"><span class="fn">思源宋体</span><span class="cv">⌄</span></div></div>
+    <div class="preview"><p>永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭。</p></div>
+    <div class="srow first"><div class="lab">行距</div><div class="slider"><div class="f" style="width:42%"></div><div class="th" style="left:42%"></div></div><div class="val">1.7</div></div>
+    <div class="srow"><div class="lab">段距</div><div class="slider"><div class="f" style="width:40%"></div><div class="th" style="left:40%"></div></div><div class="val">0.6</div></div>
+    <div class="srow"><div class="lab">边距</div><div class="slider"><div class="f" style="width:44%"></div><div class="th" style="left:44%"></div></div><div class="val">22</div></div>
+    <div class="div"></div>
+    <div class="seg"><div>覆盖翻页</div><div class="on">平移翻页</div><div>无动画</div></div>
+    <div style="margin-top:12px">
+      <div class="swrow"><div class="sl">首行缩进<small>TXT 生效</small></div><div class="sw on"></div></div>
+      <div class="swrow"><div class="sl">音量键翻页</div><div class="sw on"></div></div>
+      <div class="swrow"><div class="sl">屏幕常亮</div><div class="sw on"></div></div>
+    </div>
+    <div class="reset">恢复默认排版</div>
+  </div>
+</div></div>
+
+<!-- 4 纯黑 -->
+<div class="cell"><h2>4 · 设置面板 <span>纯黑主题下 · 面板 #121212 分层</span></h2>
+<div class="phone">
+  <div class="page pg-black"><p class="micro"><span>第十二章 煤油灯下</span><span></span></p>
+    <p>十块钱，放在如今的江城，连杯像样的冰美式都买不到；可放在2007年的青石镇，它相当于二十根奶油冰棍。</p>
+    <p>“想都别想。”二姑把洗脸盆里的水往楼道水池里一泼，顺手在围裙上擦了擦手。</p></div>
+  <div class="scrim scrim-d"></div>
+  <div class="sheet t-black">
+    <div class="grab"></div>
+    <div class="shead"><div class="t">设置</div><div class="done">完成</div></div>
+    <div class="brow"><span class="sun s">☀</span><div class="slider gold"><div class="f" style="width:25%"></div><div class="th" style="left:25%"></div></div><span class="sun l">☀</span><div class="sys">系统</div></div>
+    <div class="cards">
+      <div class="tcard c-paper"><div class="aa">Aa</div><div class="nm">纸白</div></div>
+      <div class="tcard c-eye"><div class="aa">Aa</div><div class="nm">护眼</div></div>
+      <div class="tcard c-parch"><div class="aa">Aa</div><div class="nm">羊皮</div></div>
+      <div class="tcard c-night"><div class="aa">Aa</div><div class="nm">夜间</div></div>
+      <div class="tcard c-black sel"><div class="aa">Aa</div><div class="nm">纯黑</div></div>
+    </div>
+    <div class="div"></div>
+    <div class="frow"><div class="stepper"><div class="b minus">A−</div><div class="v">18</div><div class="b plus">A＋</div></div><div class="fontsel"><span class="fn">思源宋体</span><span class="cv">⌄</span></div></div>
+    <div class="preview"><p>永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭。</p></div>
+    <div class="srow first"><div class="lab">行距</div><div class="slider"><div class="f" style="width:42%"></div><div class="th" style="left:42%"></div></div><div class="val">1.7</div></div>
+    <div class="srow"><div class="lab">段距</div><div class="slider"><div class="f" style="width:40%"></div><div class="th" style="left:40%"></div></div><div class="val">0.6</div></div>
+    <div class="srow"><div class="lab">边距</div><div class="slider"><div class="f" style="width:44%"></div><div class="th" style="left:44%"></div></div><div class="val">22</div></div>
+    <div class="div"></div>
+    <div class="seg"><div>覆盖翻页</div><div class="on">平移翻页</div><div>无动画</div></div>
+    <div style="margin-top:12px">
+      <div class="swrow"><div class="sl">首行缩进<small>TXT 生效</small></div><div class="sw on"></div></div>
+      <div class="swrow"><div class="sl">音量键翻页</div><div class="sw"></div></div>
+      <div class="swrow"><div class="sl">屏幕常亮</div><div class="sw on"></div></div>
+    </div>
+    <div class="reset">恢复默认排版</div>
+  </div>
+</div></div>
+
+</div>
+</body>
+</html>
